@@ -4,3 +4,4 @@ transformers
 librosa
 soundfile
 numpy
+matplotlib

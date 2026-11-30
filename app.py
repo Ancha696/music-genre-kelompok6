@@ -11,6 +11,9 @@ import tempfile
 
 import numpy as np
 import librosa
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import torch
 import streamlit as st
 from transformers import ASTForAudioClassification, AutoFeatureExtractor
@@ -21,6 +24,7 @@ MODEL_ID = os.environ.get("MODEL_ID", "Exkyou/music-genre-kelompok6")
 SR = 16000
 CLIP_SEC = 10.0
 MAX_WINDOWS = 6
+GENRE_EMOJI = {"EDM": "🎧", "Indie": "🎸", "Jazz": "🎷", "Pop": "🎤", "Rock": "🤘"}
 
 
 @st.cache_resource(show_spinner="Memuat model AST (sekali saja)...")
@@ -34,7 +38,7 @@ def load_model():
 
 def predict(audio_path, feature_extractor, model, genres):
     """Klasifikasi satu file audio. Lagu panjang dipotong beberapa jendela 10 detik,
-    probabilitasnya dirata-ratakan."""
+    probabilitasnya dirata-ratakan. Mengembalikan (probabilitas, sinyal audio)."""
     y, _ = librosa.load(audio_path, sr=SR, mono=True)
     win = int(SR * CLIP_SEC)
     if len(y) <= win:
@@ -46,7 +50,47 @@ def predict(audio_path, feature_extractor, model, genres):
     inputs = feature_extractor(chunks, sampling_rate=SR, return_tensors="pt")
     with torch.no_grad():
         probs = torch.softmax(model(**inputs).logits, dim=-1).mean(dim=0).numpy()
-    return {g: float(p) for g, p in zip(genres, probs)}
+    return {g: float(p) for g, p in zip(genres, probs)}, y
+
+
+def mel_figure(y):
+    """Mel-spectrogram dari audio (maks. 30 detik pertama) untuk ditampilkan."""
+    clip = y[:SR * 30]
+    mel = librosa.power_to_db(
+        librosa.feature.melspectrogram(y=clip, sr=SR, n_mels=128), ref=np.max)
+    fig, ax = plt.subplots(figsize=(7, 2.4))
+    ax.imshow(mel, origin="lower", aspect="auto", cmap="magma", vmin=-80, vmax=0)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.set_title("Mel-spectrogram (yang dibaca model)", fontsize=10)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    fig.tight_layout()
+    return fig
+
+
+def render_result(audio_path, feature_extractor, model, genres):
+    with st.spinner("Menganalisis audio..."):
+        probs, y = predict(audio_path, feature_extractor, model, genres)
+    ranked = sorted(probs.items(), key=lambda kv: kv[1], reverse=True)
+    top_genre, top_p = ranked[0]
+    st.markdown(f"## {GENRE_EMOJI.get(top_genre, '')} Prediksi genre: **{top_genre}** ({top_p:.0%})")
+    for genre, p in ranked:
+        st.progress(float(p), text=f"{GENRE_EMOJI.get(genre, '')} {genre} — {p:.1%}")
+    if top_p < 0.40 or (top_p - ranked[1][1]) < 0.10:
+        st.warning("Model kurang yakin: nilainya tersebar. Mungkin lagunya di luar 5 genre yang dipelajari.")
+    st.pyplot(mel_figure(y))
+
+
+def handle_audio(audio_file, feature_extractor, model, genres):
+    suffix = os.path.splitext(getattr(audio_file, "name", "rekaman.wav"))[1] or ".wav"
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+        tmp.write(audio_file.getbuffer())
+        tmp_path = tmp.name
+    try:
+        render_result(tmp_path, feature_extractor, model, genres)
+    finally:
+        os.unlink(tmp_path)
 
 
 def main():
@@ -59,29 +103,25 @@ def main():
 
     feature_extractor, model, genres = load_model()
 
-    uploaded = st.file_uploader(
-        "Upload file audio (WAV, MP3, OGG, FLAC, M4A)",
-        type=["wav", "mp3", "ogg", "flac", "m4a"],
-    )
+    tab_upload, tab_mic = st.tabs(["📁 Upload file", "🎤 Rekam langsung"])
 
-    if uploaded is not None:
-        st.audio(uploaded)
-        suffix = os.path.splitext(uploaded.name)[1] or ".wav"
-        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
-            tmp.write(uploaded.getbuffer())
-            tmp_path = tmp.name
-        try:
-            with st.spinner("Menganalisis audio..."):
-                probs = predict(tmp_path, feature_extractor, model, genres)
-        finally:
-            os.unlink(tmp_path)
+    with tab_upload:
+        uploaded = st.file_uploader(
+            "Upload file audio (WAV, MP3, OGG, FLAC, M4A)",
+            type=["wav", "mp3", "ogg", "flac", "m4a"],
+        )
+        if uploaded is not None:
+            st.audio(uploaded)
+            handle_audio(uploaded, feature_extractor, model, genres)
 
-        ranked = sorted(probs.items(), key=lambda kv: kv[1], reverse=True)
-        st.subheader(f"Prediksi genre: {ranked[0][0]}")
-        for genre, p in ranked:
-            st.progress(float(p), text=f"{genre} — {p:.1%}")
-    else:
-        st.info("Unggah sebuah file audio untuk melihat prediksi genre.")
+    with tab_mic:
+        st.write(
+            "Tekan tombol di bawah, mainkan musik ke mikrofon selama ±10 detik, "
+            "lalu tekan lagi untuk berhenti. Model akan menebak genrenya — seperti Shazam."
+        )
+        recording = st.audio_input("Rekam dari mikrofon")
+        if recording is not None:
+            handle_audio(recording, feature_extractor, model, genres)
 
 
 if __name__ == "__main__":
