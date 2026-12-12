@@ -143,33 +143,40 @@ def inject_styles():
             border-color: rgba(167, 139, 250, 0.85) !important;
         }
 
-        /* Kotak terluar kustom (tidak mengikuti warna abu-abu default laptop) */
-        .outer-box-upload {
-            background: linear-gradient(135deg, #1E1B4B 0%, #311042 55%, #1E293B 100%);
-            border: 1.5px solid rgba(167, 139, 250, 0.55);
-            border-radius: 22px 8px 22px 8px;
-            padding: 1.35rem 1.45rem;
-            box-shadow: 0 12px 26px rgba(30, 27, 75, 0.45);
+        /* Kotak terluar per tab: membungkus seluruh isi termasuk teks instruksi */
+        div[data-testid="stTabs"] [role="tabpanel"]:nth-of-type(1) [data-testid="stVerticalBlockBorderWrapper"] {
+            background: linear-gradient(135deg, #1E1B4B 0%, #311042 55%, #1E293B 100%) !important;
+            border: 1.5px solid rgba(167, 139, 250, 0.65) !important;
+            border-radius: 22px 8px 22px 8px !important;
+            padding: 1.2rem 1.35rem !important;
+            box-shadow: 0 12px 26px rgba(30, 27, 75, 0.45) !important;
         }
-        .outer-box-mic {
-            background: linear-gradient(135deg, #042F2E 0%, #134E4A 55%, #0F172A 100%);
-            border: 1.5px solid rgba(45, 212, 191, 0.55);
-            border-radius: 8px 22px 8px 22px;
-            padding: 1.35rem 1.45rem;
-            box-shadow: 0 12px 26px rgba(4, 47, 46, 0.45);
+        div[data-testid="stTabs"] [role="tabpanel"]:nth-of-type(2) [data-testid="stVerticalBlockBorderWrapper"] {
+            background: linear-gradient(135deg, #042F2E 0%, #134E4A 55%, #0F172A 100%) !important;
+            border: 1.5px solid rgba(45, 212, 191, 0.65) !important;
+            border-radius: 8px 22px 8px 22px !important;
+            padding: 1.2rem 1.35rem !important;
+            box-shadow: 0 12px 26px rgba(4, 47, 46, 0.45) !important;
         }
+
         .input-card-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.5rem;
-            margin-bottom: 0.55rem;
+            margin-bottom: 0.45rem;
         }
         .input-card-title {
             font-size: 1.1rem;
             font-weight: 750;
             margin: 0;
             color: #FFFFFF;
+        }
+        .input-helper-text {
+            font-size: 0.92rem;
+            color: #F1F5F9;
+            margin: 0.15rem 0 0.65rem 0;
+            line-height: 1.45;
         }
         .input-tag-upload {
             font-size: 0.75rem;
@@ -191,7 +198,7 @@ def inject_styles():
             font-weight: 650;
             white-space: nowrap;
         }
-        .outer-box-upload div[data-testid="stFileUploader"] section {
+        div[data-testid="stTabs"] [role="tabpanel"]:nth-of-type(1) div[data-testid="stFileUploader"] section {
             border-radius: 14px !important;
             border: 1.5px dashed rgba(196, 181, 253, 0.6) !important;
             background: rgba(15, 23, 42, 0.55) !important;
@@ -398,44 +405,45 @@ def main():
     tab_upload, tab_mic = st.tabs(["📁 Upload file", "🎤 Rekam langsung"])
 
     with tab_upload:
-        st.markdown(
-            """
-            <div class="outer-box-upload">
+        with st.container(border=True):
+            st.markdown(
+                """
                 <div class="input-card-header">
                     <span class="input-card-title">📁 Unggah Berkas Audio</span>
                     <span class="input-tag-upload">WAV · MP3 · OGG · FLAC · M4A</span>
                 </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        uploaded = st.file_uploader(
-            "Pilih file audio untuk dianalisis",
-            type=["wav", "mp3", "ogg", "flac", "m4a"],
-        )
-        st.markdown("</div>", unsafe_allow_html=True)
-
+                <div class="input-helper-text">Pilih file audio untuk dianalisis</div>
+                """,
+                unsafe_allow_html=True,
+            )
+            uploaded = st.file_uploader(
+                "Pilih file audio untuk dianalisis",
+                type=["wav", "mp3", "ogg", "flac", "m4a"],
+                label_visibility="collapsed",
+            )
         if uploaded is not None:
             st.audio(uploaded)
             handle_audio(uploaded, feature_extractor, model, genres)
 
     with tab_mic:
-        st.markdown(
-            """
-            <div class="outer-box-mic">
+        with st.container(border=True):
+            st.markdown(
+                """
                 <div class="input-card-header">
                     <span class="input-card-title">🎤 Rekam Audio Langsung</span>
                     <span class="input-tag-mic">±10 Detik</span>
                 </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        st.caption(
-            "Tekan tombol di bawah, mainkan musik ke mikrofon selama ±10 detik, "
-            "lalu tekan lagi untuk berhenti. Model akan menebak genrenya — seperti Shazam."
-        )
-        recording = st.audio_input("Rekam dari mikrofon")
-        st.markdown("</div>", unsafe_allow_html=True)
-
+                <div class="input-helper-text">
+                    Tekan tombol di bawah, mainkan musik ke mikrofon selama ±10 detik,
+                    lalu tekan lagi untuk berhenti. Model akan menebak genrenya — seperti Shazam.
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            recording = st.audio_input(
+                "Rekam dari mikrofon",
+                label_visibility="collapsed",
+            )
         if recording is not None:
             st.audio(recording)
             handle_audio(recording, feature_extractor, model, genres)
