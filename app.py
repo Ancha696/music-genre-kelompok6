@@ -143,13 +143,22 @@ def inject_styles():
             border-color: rgba(192, 132, 252, 0.85) !important;
         }
 
-        /* Styling langsung ke border container Streamlit agar tidak kembali abu-abu */
-        [data-testid="stVerticalBlockBorderWrapper"] {
-            background: linear-gradient(135deg, #2e1065 0%, #1e1b4b 55%, #0f172a 100%) !important;
-            border: 1.5px solid rgba(192, 132, 252, 0.75) !important;
-            border-radius: 20px !important;
-            padding: 1.15rem 1.3rem !important;
-            box-shadow: 0 12px 26px rgba(46, 16, 101, 0.45) !important;
+        /* Kotak terluar Upload (ungu-indigo + sudut asimetris) */
+        div[data-testid="stVerticalBlock"]:has(> div [data-testid="stFileUploader"]) {
+            background: linear-gradient(135deg, #3b0764 0%, #1e1b4b 60%, #0f172a 100%) !important;
+            border: 2px solid #c084fc !important;
+            border-radius: 24px 6px 24px 6px !important;
+            padding: 1.25rem 1.4rem !important;
+            box-shadow: 0 14px 30px rgba(88, 28, 135, 0.45) !important;
+        }
+
+        /* Kotak terluar Rekam Langsung (teal-emerald + sudut asimetris) */
+        div[data-testid="stVerticalBlock"]:has(> div [data-testid="stAudioInput"]) {
+            background: linear-gradient(135deg, #064e3b 0%, #115e59 55%, #0f172a 100%) !important;
+            border: 2px solid #2dd4bf !important;
+            border-radius: 6px 24px 6px 24px !important;
+            padding: 1.25rem 1.4rem !important;
+            box-shadow: 0 14px 30px rgba(13, 148, 136, 0.38) !important;
         }
 
         .input-card-header {
@@ -160,41 +169,41 @@ def inject_styles():
             margin-bottom: 0.45rem;
         }
         .input-card-title {
-            font-size: 1.1rem;
+            font-size: 1.12rem;
             font-weight: 750;
             margin: 0;
             color: #FFFFFF;
         }
         .input-helper-text {
-            font-size: 0.92rem;
-            color: #F1F5F9;
-            margin: 0.15rem 0 0.65rem 0;
+            font-size: 0.93rem;
+            color: #F8FAFC;
+            margin: 0.15rem 0 0.7rem 0;
             line-height: 1.45;
         }
         .input-tag-upload {
             font-size: 0.75rem;
-            padding: 0.24rem 0.72rem;
+            padding: 0.24rem 0.75rem;
             border-radius: 999px;
-            background: rgba(192, 132, 252, 0.22);
-            border: 1px solid rgba(216, 180, 254, 0.55);
-            color: #F3E8FF;
-            font-weight: 650;
+            background: rgba(216, 180, 254, 0.22);
+            border: 1px solid #e9d5ff;
+            color: #FAF5FF;
+            font-weight: 700;
             white-space: nowrap;
         }
         .input-tag-mic {
             font-size: 0.75rem;
-            padding: 0.24rem 0.72rem;
+            padding: 0.24rem 0.75rem;
             border-radius: 999px;
             background: rgba(45, 212, 191, 0.22);
-            border: 1px solid rgba(94, 234, 212, 0.55);
-            color: #CCFBF1;
-            font-weight: 650;
+            border: 1px solid #99f6e4;
+            color: #F0FDFA;
+            font-weight: 700;
             white-space: nowrap;
         }
-        [data-testid="stFileUploader"] section {
+        div[data-testid="stFileUploader"] section {
             border-radius: 14px !important;
-            border: 1.5px dashed rgba(216, 180, 254, 0.65) !important;
-            background: rgba(9, 9, 11, 0.52) !important;
+            border: 1.5px dashed #e9d5ff !important;
+            background: rgba(15, 23, 42, 0.55) !important;
             padding: 1rem 1.2rem !important;
         }
 
@@ -346,101 +355,4 @@ def render_result(audio_path, feature_extractor, model, genres):
             <div class="result-photo-only-bg" style="background-image: url('{genre_img}');"></div>
             <div class="result-photo-scrim"></div>
             <div class="result-photo-content">
-                <div class="result-label">Hasil Klasifikasi Utama</div>
-                <div class="result-genre">{emoji} {top_genre}</div>
-                <div class="result-conf">Tingkat keyakinan: <strong>{top_p:.1%}</strong>{f" · {desc}" if desc else ""}</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    if top_p < 0.40 or (top_p - ranked[1][1]) < 0.10:
-        st.warning(
-            "Model kurang yakin: nilainya tersebar. Mungkin lagunya di luar 5 genre yang dipelajari."
-        )
-
-    col_probs, col_mel = st.columns([1.05, 1.15], gap="large")
-
-    with col_probs:
-        st.markdown("#### Skor Probabilitas per Genre")
-        for genre, p in ranked:
-            g_emoji = GENRE_EMOJI.get(genre, "")
-            st.progress(float(p), text=f"{g_emoji} {genre} — {p:.1%}")
-
-    with col_mel:
-        st.markdown("#### Representasi Spektrogram")
-        st.pyplot(mel_figure(y), use_container_width=True)
-
-
-def handle_audio(audio_file, feature_extractor, model, genres):
-    suffix = os.path.splitext(getattr(audio_file, "name", "rekaman.wav"))[1] or ".wav"
-    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
-        tmp.write(audio_file.getbuffer())
-        tmp_path = tmp.name
-    try:
-        render_result(tmp_path, feature_extractor, model, genres)
-    finally:
-        os.unlink(tmp_path)
-
-
-def main():
-    st.set_page_config(
-        page_title="Music Genre Classifier - Kelompok 6",
-        page_icon="🎵",
-        layout="centered",
-    )
-    inject_styles()
-    render_static_hero()
-
-    feature_extractor, model, genres = load_model()
-
-    tab_upload, tab_mic = st.tabs(["📁 Upload file", "🎤 Rekam langsung"])
-
-    with tab_upload:
-        with st.container(border=True):
-            st.markdown(
-                """
-                <div class="input-card-header">
-                    <span class="input-card-title">📁 Unggah Berkas Audio</span>
-                    <span class="input-tag-upload">WAV · MP3 · OGG · FLAC · M4A</span>
-                </div>
-                <div class="input-helper-text">Pilih file audio untuk dianalisis</div>
-                """,
-                unsafe_allow_html=True,
-            )
-            uploaded = st.file_uploader(
-                "Pilih file audio untuk dianalisis",
-                type=["wav", "mp3", "ogg", "flac", "m4a"],
-                label_visibility="collapsed",
-            )
-        if uploaded is not None:
-            st.audio(uploaded)
-            handle_audio(uploaded, feature_extractor, model, genres)
-
-    with tab_mic:
-        with st.container(border=True):
-            st.markdown(
-                """
-                <div class="input-card-header">
-                    <span class="input-card-title">🎤 Rekam Audio Langsung</span>
-                    <span class="input-tag-mic">±10 Detik</span>
-                </div>
-                <div class="input-helper-text">
-                    Tekan tombol di bawah, mainkan musik ke mikrofon selama ±10 detik,
-                    lalu tekan lagi untuk berhenti. Model akan menebak genrenya — seperti Shazam.
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            recording = st.audio_input(
-                "Rekam dari mikrofon",
-                label_visibility="collapsed",
-            )
-        if recording is not None:
-            st.audio(recording)
-            handle_audio(recording, feature_extractor, model, genres)
-
-
-if __name__ == "__main__":
-    main()
+                <div class="
