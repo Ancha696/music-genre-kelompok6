@@ -355,4 +355,101 @@ def render_result(audio_path, feature_extractor, model, genres):
             <div class="result-photo-only-bg" style="background-image: url('{genre_img}');"></div>
             <div class="result-photo-scrim"></div>
             <div class="result-photo-content">
-                <div class="
+                <div class="result-label">Hasil Klasifikasi Utama</div>
+                <div class="result-genre">{emoji} {top_genre}</div>
+                <div class="result-conf">Tingkat keyakinan: <strong>{top_p:.1%}</strong>{f" · {desc}" if desc else ""}</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if top_p < 0.40 or (top_p - ranked[1][1]) < 0.10:
+        st.warning(
+            "Model kurang yakin: nilainya tersebar. Mungkin lagunya di luar 5 genre yang dipelajari."
+        )
+
+    col_probs, col_mel = st.columns([1.05, 1.15], gap="large")
+
+    with col_probs:
+        st.markdown("#### Skor Probabilitas per Genre")
+        for genre, p in ranked:
+            g_emoji = GENRE_EMOJI.get(genre, "")
+            st.progress(float(p), text=f"{g_emoji} {genre} — {p:.1%}")
+
+    with col_mel:
+        st.markdown("#### Representasi Spektrogram")
+        st.pyplot(mel_figure(y), use_container_width=True)
+
+
+def handle_audio(audio_file, feature_extractor, model, genres):
+    suffix = os.path.splitext(getattr(audio_file, "name", "rekaman.wav"))[1] or ".wav"
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+        tmp.write(audio_file.getbuffer())
+        tmp_path = tmp.name
+    try:
+        render_result(tmp_path, feature_extractor, model, genres)
+    finally:
+        os.unlink(tmp_path)
+
+
+def main():
+    st.set_page_config(
+        page_title="Music Genre Classifier - Kelompok 6",
+        page_icon="🎵",
+        layout="centered",
+    )
+    inject_styles()
+    render_static_hero()
+
+    feature_extractor, model, genres = load_model()
+
+    tab_upload, tab_mic = st.tabs(["📁 Upload file", "🎤 Rekam langsung"])
+
+    with tab_upload:
+        with st.container():
+            st.markdown(
+                """
+                <div class="input-card-header">
+                    <span class="input-card-title">📁 Unggah Berkas Audio</span>
+                    <span class="input-tag-upload">WAV · MP3 · OGG · FLAC · M4A</span>
+                </div>
+                <div class="input-helper-text">Pilih file audio untuk dianalisis</div>
+                """,
+                unsafe_allow_html=True,
+            )
+            uploaded = st.file_uploader(
+                "Pilih file audio untuk dianalisis",
+                type=["wav", "mp3", "ogg", "flac", "m4a"],
+                label_visibility="collapsed",
+            )
+        if uploaded is not None:
+            st.audio(uploaded)
+            handle_audio(uploaded, feature_extractor, model, genres)
+
+    with tab_mic:
+        with st.container():
+            st.markdown(
+                """
+                <div class="input-card-header">
+                    <span class="input-card-title">🎤 Rekam Audio Langsung</span>
+                    <span class="input-tag-mic">±10 Detik</span>
+                </div>
+                <div class="input-helper-text">
+                    Tekan tombol di bawah, mainkan musik ke mikrofon selama ±10 detik,
+                    lalu tekan lagi untuk berhenti. Model akan menebak genrenya — seperti Shazam.
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            recording = st.audio_input(
+                "Rekam dari mikrofon",
+                label_visibility="collapsed",
+            )
+        if recording is not None:
+            st.audio(recording)
+            handle_audio(recording, feature_extractor, model, genres)
+
+
+if __name__ == "__main__":
+    main()
