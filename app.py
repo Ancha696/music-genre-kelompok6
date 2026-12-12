@@ -143,17 +143,17 @@ def inject_styles():
             border-color: rgba(167, 139, 250, 0.85) !important;
         }
 
-        /* Kotak terluar per tab: membungkus seluruh isi termasuk teks instruksi */
-        div[data-testid="stTabs"] [role="tabpanel"]:nth-of-type(1) [data-testid="stVerticalBlockBorderWrapper"] {
+        /* Target kotak border yang mengandung penanda upload / mic */
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.upload-box-marker) {
             background: linear-gradient(135deg, #1E1B4B 0%, #311042 55%, #1E293B 100%) !important;
-            border: 1.5px solid rgba(167, 139, 250, 0.65) !important;
+            border: 1.5px solid rgba(167, 139, 250, 0.7) !important;
             border-radius: 22px 8px 22px 8px !important;
             padding: 1.2rem 1.35rem !important;
             box-shadow: 0 12px 26px rgba(30, 27, 75, 0.45) !important;
         }
-        div[data-testid="stTabs"] [role="tabpanel"]:nth-of-type(2) [data-testid="stVerticalBlockBorderWrapper"] {
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.mic-box-marker) {
             background: linear-gradient(135deg, #042F2E 0%, #134E4A 55%, #0F172A 100%) !important;
-            border: 1.5px solid rgba(45, 212, 191, 0.65) !important;
+            border: 1.5px solid rgba(45, 212, 191, 0.7) !important;
             border-radius: 8px 22px 8px 22px !important;
             padding: 1.2rem 1.35rem !important;
             box-shadow: 0 12px 26px rgba(4, 47, 46, 0.45) !important;
@@ -198,7 +198,7 @@ def inject_styles():
             font-weight: 650;
             white-space: nowrap;
         }
-        div[data-testid="stTabs"] [role="tabpanel"]:nth-of-type(1) div[data-testid="stFileUploader"] section {
+        div[data-testid="stVerticalBlockBorderWrapper"]:has(.upload-box-marker) div[data-testid="stFileUploader"] section {
             border-radius: 14px !important;
             border: 1.5px dashed rgba(196, 181, 253, 0.6) !important;
             background: rgba(15, 23, 42, 0.55) !important;
@@ -408,6 +408,7 @@ def main():
         with st.container(border=True):
             st.markdown(
                 """
+                <span class="upload-box-marker" style="display:none;"></span>
                 <div class="input-card-header">
                     <span class="input-card-title">📁 Unggah Berkas Audio</span>
                     <span class="input-tag-upload">WAV · MP3 · OGG · FLAC · M4A</span>
@@ -429,6 +430,7 @@ def main():
         with st.container(border=True):
             st.markdown(
                 """
+                <span class="mic-box-marker" style="display:none;"></span>
                 <div class="input-card-header">
                     <span class="input-card-title">🎤 Rekam Audio Langsung</span>
                     <span class="input-tag-mic">±10 Detik</span>
