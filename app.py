@@ -31,13 +31,6 @@ GENRE_DESC = {
     "Pop": "Melodi vokal & aransemen komersial",
     "Rock": "Ritme kuat, gitar elektrik & drum dinamis",
 }
-GENRE_GRADIENT = {
-    "EDM": "linear-gradient(120deg, #0EA5E9 0%, #6366F1 55%, #A855F7 100%)",
-    "Indie": "linear-gradient(120deg, #10B981 0%, #0D9488 55%, #2563EB 100%)",
-    "Jazz": "linear-gradient(120deg, #D97706 0%, #B45309 55%, #7C2D12 100%)",
-    "Pop": "linear-gradient(120deg, #EC4899 0%, #A855F7 55%, #6366F1 100%)",
-    "Rock": "linear-gradient(120deg, #EF4444 0%, #B91C1C 55%, #4C1D95 100%)",
-}
 
 LOCAL_IMAGES = {
     "DEFAULT": os.path.join("assets", "default.jpg"),
@@ -78,6 +71,7 @@ def inject_styles():
             padding-top: 1.8rem;
             padding-bottom: 3rem;
         }
+
         /* Banner atas tetap memakai Gambar 1 (DEFAULT) */
         .hero-static-box {
             position: relative;
@@ -126,81 +120,97 @@ def inject_styles():
             font-size: 0.84rem;
             font-weight: 600;
             color: #FFFFFF;
-            background: rgba(15, 23, 42, 0.55);
+            background: rgba(15, 23, 42, 0.6);
             border: 1px solid rgba(255, 255, 255, 0.24);
         }
 
-        /* Styling Tab Upload & Rekam Langsung */
+        /* Tab & Box Input (Upload file & Rekam langsung) */
         div[data-testid="stTabs"] [role="tablist"] {
-            gap: 0.6rem;
-            margin-bottom: 0.85rem;
+            gap: 0.7rem;
+            margin-bottom: 0.95rem;
         }
         div[data-testid="stTabs"] button[role="tab"] {
-            border-radius: 12px !important;
-            padding: 0.55rem 1.1rem !important;
-            font-weight: 600 !important;
+            border-radius: 999px !important;
+            padding: 0.5rem 1.2rem !important;
+            font-weight: 650 !important;
             border: 1px solid rgba(148, 163, 184, 0.25) !important;
-            background: rgba(30, 41, 59, 0.55) !important;
+            background: rgba(24, 24, 27, 0.85) !important;
+            color: #E4E4E7 !important;
         }
         div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
-            background: linear-gradient(120deg, #4F46E5, #9333EA) !important;
+            background: rgba(244, 63, 94, 0.18) !important;
             color: #FFFFFF !important;
-            border-color: transparent !important;
+            border-color: rgba(251, 113, 133, 0.75) !important;
         }
 
-        /* Styling Box Input Upload & Mic */
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+            border-radius: 18px !important;
+            border: 1px solid rgba(161, 161, 170, 0.25) !important;
+            background: linear-gradient(145deg, rgba(24, 24, 27, 0.95), rgba(17, 24, 39, 0.95)) !important;
+            padding: 0.35rem 0.45rem !important;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22) !important;
+        }
         .input-card-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 0.5rem;
+            gap: 0.5rem;
+            margin-bottom: 0.45rem;
         }
         .input-card-title {
-            font-size: 1.05rem;
+            font-size: 1.08rem;
             font-weight: 700;
             margin: 0;
+            color: #F4F4F5;
         }
         .input-tag {
-            font-size: 0.76rem;
-            padding: 0.2rem 0.6rem;
+            font-size: 0.75rem;
+            padding: 0.22rem 0.68rem;
             border-radius: 999px;
-            background: rgba(139, 92, 246, 0.2);
-            border: 1px solid rgba(167, 139, 250, 0.45);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #E4E4E7;
             font-weight: 600;
+            white-space: nowrap;
         }
         div[data-testid="stFileUploader"] section {
             border-radius: 14px !important;
-            border: 1.5px dashed rgba(167, 139, 250, 0.55) !important;
-            background: rgba(15, 23, 42, 0.35) !important;
-            padding: 1.1rem !important;
+            border: 1.5px dashed rgba(251, 113, 133, 0.45) !important;
+            background: rgba(9, 9, 11, 0.55) !important;
+            padding: 1rem 1.2rem !important;
         }
 
-        /* Box Hasil Prediksi yang Gambarnya Berubah Sesuai Genre */
-        .result-showcase-box {
+        /* Box Hasil Prediksi: foto penuh tanpa lapisan warna gradasi */
+        .result-photo-only-box {
             position: relative;
             border-radius: 18px;
             overflow: hidden;
             margin: 1rem 0 1.2rem 0;
-            min-height: 155px;
+            min-height: 175px;
             display: flex;
-            align-items: center;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.30);
+            align-items: flex-end;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
         }
-        .result-showcase-bg {
+        .result-photo-only-bg {
             position: absolute;
             inset: 0;
             background-size: cover;
             background-position: center;
-            opacity: 0.36;
             z-index: 0;
         }
-        .result-showcase-tint {
+        .result-photo-scrim {
             position: absolute;
             inset: 0;
-            opacity: 0.78;
+            background: linear-gradient(
+                180deg,
+                rgba(0, 0, 0, 0.08) 0%,
+                rgba(0, 0, 0, 0.45) 55%,
+                rgba(0, 0, 0, 0.82) 100%
+            );
             z-index: 1;
         }
-        .result-showcase-content {
+        .result-photo-content {
             position: relative;
             z-index: 2;
             padding: 1.35rem 1.5rem;
@@ -208,23 +218,25 @@ def inject_styles():
             width: 100%;
         }
         .result-label {
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             text-transform: uppercase;
             letter-spacing: 0.08em;
             font-weight: 700;
-            opacity: 0.92;
-            margin-bottom: 0.25rem;
+            color: #E4E4E7;
+            margin-bottom: 0.2rem;
         }
         .result-genre {
             font-size: 1.8rem;
             font-weight: 800;
             margin: 0;
             line-height: 1.15;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
         }
         .result-conf {
-            font-size: 0.96rem;
-            color: #F8FAFC;
-            margin-top: 0.35rem;
+            font-size: 0.95rem;
+            color: #F4F4F5;
+            margin-top: 0.3rem;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
         }
         </style>
         """,
@@ -308,17 +320,13 @@ def render_result(audio_path, feature_extractor, model, genres):
     emoji = GENRE_EMOJI.get(top_genre, "🎵")
     desc = GENRE_DESC.get(top_genre, "")
     genre_img = get_image_source(top_genre)
-    gradient = GENRE_GRADIENT.get(
-        top_genre, "linear-gradient(120deg, #4F46E5 0%, #9333EA 55%, #DB2777 100%)"
-    )
 
-    # Gambar berubah di dalam box hasil utama sesuai genre teratas
     st.markdown(
         f"""
-        <div class="result-showcase-box">
-            <div class="result-showcase-bg" style="background-image: url('{genre_img}');"></div>
-            <div class="result-showcase-tint" style="background: {gradient};"></div>
-            <div class="result-showcase-content">
+        <div class="result-photo-only-box">
+            <div class="result-photo-only-bg" style="background-image: url('{genre_img}');"></div>
+            <div class="result-photo-scrim"></div>
+            <div class="result-photo-content">
                 <div class="result-label">Hasil Klasifikasi Utama</div>
                 <div class="result-genre">{emoji} {top_genre}</div>
                 <div class="result-conf">Tingkat keyakinan: <strong>{top_p:.1%}</strong>{f" · {desc}" if desc else ""}</div>
