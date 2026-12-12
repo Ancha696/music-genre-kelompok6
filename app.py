@@ -72,6 +72,15 @@ def inject_styles():
             padding-bottom: 3rem;
         }
 
+        /* Pastikan blok pembungkus besar tidak terkena warna kotak input */
+        div[data-testid="stVerticalBlock"]:has([data-testid="stTabs"]),
+        div[data-testid="stVerticalBlock"]:has(.hero-static-box) {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+        }
+
         /* Banner atas tetap memakai Gambar 1 (DEFAULT) */
         .hero-static-box {
             position: relative;
