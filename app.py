@@ -72,15 +72,6 @@ def inject_styles():
             padding-bottom: 3rem;
         }
 
-        /* Pastikan blok pembungkus besar tidak terkena warna kotak input */
-        div[data-testid="stVerticalBlock"]:has([data-testid="stTabs"]),
-        div[data-testid="stVerticalBlock"]:has(.hero-static-box) {
-            background: transparent !important;
-            border: none !important;
-            box-shadow: none !important;
-            padding: 0 !important;
-        }
-
         /* Banner atas tetap memakai Gambar 1 (DEFAULT) */
         .hero-static-box {
             position: relative;
@@ -152,21 +143,21 @@ def inject_styles():
             border-color: rgba(192, 132, 252, 0.85) !important;
         }
 
-        /* Kotak terluar Upload (ungu-indigo + sudut asimetris) */
-        div[data-testid="stVerticalBlock"]:has(> div [data-testid="stFileUploader"]) {
+        /* Kotak Upload & Rekam: diberi aksen warna & bentuk berbeda */
+        .custom-upload-box {
             background: linear-gradient(135deg, #3b0764 0%, #1e1b4b 60%, #0f172a 100%) !important;
             border: 2px solid #c084fc !important;
             border-radius: 24px 6px 24px 6px !important;
             padding: 1.25rem 1.4rem !important;
+            margin-bottom: 0.9rem !important;
             box-shadow: 0 14px 30px rgba(88, 28, 135, 0.45) !important;
         }
-
-        /* Kotak terluar Rekam Langsung (teal-emerald + sudut asimetris) */
-        div[data-testid="stVerticalBlock"]:has(> div [data-testid="stAudioInput"]) {
+        .custom-mic-box {
             background: linear-gradient(135deg, #064e3b 0%, #115e59 55%, #0f172a 100%) !important;
             border: 2px solid #2dd4bf !important;
             border-radius: 6px 24px 6px 24px !important;
             padding: 1.25rem 1.4rem !important;
+            margin-bottom: 0.9rem !important;
             box-shadow: 0 14px 30px rgba(13, 148, 136, 0.38) !important;
         }
 
@@ -209,7 +200,7 @@ def inject_styles():
             font-weight: 700;
             white-space: nowrap;
         }
-        div[data-testid="stFileUploader"] section {
+        .custom-upload-box div[data-testid="stFileUploader"] section {
             border-radius: 14px !important;
             border: 1.5px dashed #e9d5ff !important;
             background: rgba(15, 23, 42, 0.55) !important;
@@ -416,30 +407,31 @@ def main():
     tab_upload, tab_mic = st.tabs(["📁 Upload file", "🎤 Rekam langsung"])
 
     with tab_upload:
-        with st.container():
-            st.markdown(
-                """
+        st.markdown(
+            """
+            <div class="custom-upload-box">
                 <div class="input-card-header">
                     <span class="input-card-title">📁 Unggah Berkas Audio</span>
                     <span class="input-tag-upload">WAV · MP3 · OGG · FLAC · M4A</span>
                 </div>
                 <div class="input-helper-text">Pilih file audio untuk dianalisis</div>
-                """,
-                unsafe_allow_html=True,
-            )
-            uploaded = st.file_uploader(
-                "Pilih file audio untuk dianalisis",
-                type=["wav", "mp3", "ogg", "flac", "m4a"],
-                label_visibility="collapsed",
-            )
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        uploaded = st.file_uploader(
+            "Pilih file audio untuk dianalisis",
+            type=["wav", "mp3", "ogg", "flac", "m4a"],
+            label_visibility="collapsed",
+        )
         if uploaded is not None:
             st.audio(uploaded)
             handle_audio(uploaded, feature_extractor, model, genres)
 
     with tab_mic:
-        with st.container():
-            st.markdown(
-                """
+        st.markdown(
+            """
+            <div class="custom-mic-box">
                 <div class="input-card-header">
                     <span class="input-card-title">🎤 Rekam Audio Langsung</span>
                     <span class="input-tag-mic">±10 Detik</span>
@@ -448,13 +440,14 @@ def main():
                     Tekan tombol di bawah, mainkan musik ke mikrofon selama ±10 detik,
                     lalu tekan lagi untuk berhenti. Model akan menebak genrenya — seperti Shazam.
                 </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            recording = st.audio_input(
-                "Rekam dari mikrofon",
-                label_visibility="collapsed",
-            )
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        recording = st.audio_input(
+            "Rekam dari mikrofon",
+            label_visibility="collapsed",
+        )
         if recording is not None:
             st.audio(recording)
             handle_audio(recording, feature_extractor, model, genres)
